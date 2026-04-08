@@ -1,0 +1,951 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistema Salud + Ajedrez</title>
+  <style>
+    :root{
+      --bg:#f4f6f8;
+      --card:#ffffff;
+      --text:#1a1f26;
+      --muted:#5e6a78;
+      --accent:#1f7aec;
+      --accent-2:#dfeeff;
+      --ok:#1f9d55;
+      --warn:#c98a00;
+      --bad:#c73d3d;
+      --border:#d7dee7;
+      --shadow:0 8px 24px rgba(0,0,0,.08);
+      --nav:#ffffff;
+      --chip:#eef3f8;
+    }
+
+    body.theme-dark{
+      --bg:#0f141a;
+      --card:#18202a;
+      --text:#eef3f8;
+      --muted:#aab6c2;
+      --accent:#4ea1ff;
+      --accent-2:#20334c;
+      --ok:#4fd18b;
+      --warn:#f1b53b;
+      --bad:#ff6b6b;
+      --border:#2b3948;
+      --shadow:0 8px 24px rgba(0,0,0,.28);
+      --nav:#131b23;
+      --chip:#202a35;
+    }
+
+    body.theme-green{
+      --bg:#eef7f0;
+      --card:#ffffff;
+      --text:#173221;
+      --muted:#527161;
+      --accent:#248a57;
+      --accent-2:#dff5e8;
+      --ok:#17884d;
+      --warn:#b98615;
+      --bad:#b63b3b;
+      --border:#cfe4d5;
+      --shadow:0 8px 24px rgba(28,86,50,.12);
+      --nav:#ffffff;
+      --chip:#edf7f0;
+    }
+
+    body.theme-yellow{
+      --bg:#fff9e9;
+      --card:#ffffff;
+      --text:#3b2d03;
+      --muted:#7a6430;
+      --accent:#d19a00;
+      --accent-2:#fff2c8;
+      --ok:#2f8c45;
+      --warn:#c58400;
+      --bad:#bb3838;
+      --border:#efdfac;
+      --shadow:0 8px 24px rgba(172,128,11,.12);
+      --nav:#ffffff;
+      --chip:#fff5d9;
+    }
+
+    body.theme-red{
+      --bg:#fff2f2;
+      --card:#ffffff;
+      --text:#3a1717;
+      --muted:#7f5a5a;
+      --accent:#cf4040;
+      --accent-2:#ffe2e2;
+      --ok:#2d9153;
+      --warn:#be8500;
+      --bad:#c73d3d;
+      --border:#f0cfcf;
+      --shadow:0 8px 24px rgba(120,32,32,.12);
+      --nav:#ffffff;
+      --chip:#fff0f0;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Arial, Helvetica, sans-serif;
+      background:var(--bg);
+      color:var(--text);
+      -webkit-tap-highlight-color:transparent;
+    }
+    .app{
+      max-width:980px;
+      margin:0 auto;
+      padding:16px 16px 92px;
+    }
+    .hero{
+      background:linear-gradient(135deg,var(--accent),#6fb2ff);
+      color:white;
+      border-radius:22px;
+      padding:18px;
+      box-shadow:var(--shadow);
+      margin-bottom:16px;
+    }
+    .hero h1{margin:0 0 8px;font-size:24px}
+    .hero p{margin:4px 0;font-size:14px;line-height:1.45}
+    .kpis{
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:10px;
+      margin:14px 0 16px;
+    }
+    .card{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:18px;
+      box-shadow:var(--shadow);
+      padding:14px;
+      margin-bottom:14px;
+    }
+    .kpi{
+      background:rgba(255,255,255,.16);
+      border:1px solid rgba(255,255,255,.18);
+      border-radius:16px;
+      padding:12px;
+      min-height:78px;
+    }
+    .kpi .label{font-size:12px;opacity:.9}
+    .kpi .value{font-size:22px;font-weight:700;margin-top:6px}
+    .section-title{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      margin-bottom:10px;
+    }
+    .section-title h2{margin:0;font-size:20px}
+    .muted{color:var(--muted)}
+    .chips{display:flex;flex-wrap:wrap;gap:8px}
+    .chip{
+      padding:8px 10px;
+      background:var(--chip);
+      border:1px solid var(--border);
+      border-radius:999px;
+      font-size:12px;
+    }
+    .day-tabs{
+      display:grid;
+      grid-template-columns:repeat(7,1fr);
+      gap:6px;
+      margin-bottom:12px;
+    }
+    .tab{
+      border:none;
+      background:var(--chip);
+      color:var(--text);
+      border-radius:12px;
+      padding:10px 6px;
+      font-weight:700;
+      cursor:pointer;
+      border:1px solid var(--border);
+    }
+    .tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+    .grid-2{display:grid;grid-template-columns:1.15fr .85fr;gap:14px}
+    .timeline{display:flex;flex-direction:column;gap:10px}
+    .slot{
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:12px;
+      background:linear-gradient(180deg,rgba(255,255,255,.02),rgba(0,0,0,.01));
+    }
+    .time{font-size:12px;color:var(--muted);font-weight:700;margin-bottom:5px}
+    .title{font-size:16px;font-weight:700;margin-bottom:4px}
+    .desc{font-size:14px;line-height:1.5}
+    .list-clean{margin:0;padding-left:18px}
+    .list-clean li{margin:6px 0}
+    .menu-box{display:grid;gap:10px}
+    .menu-item{
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:12px;
+      background:var(--chip);
+    }
+    .menu-item strong{display:block;margin-bottom:6px}
+    .checklist{display:grid;gap:8px}
+    .check-item{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      border:1px solid var(--border);
+      border-radius:12px;
+      padding:10px 12px;
+      background:var(--card);
+    }
+    .check-item input{transform:scale(1.25)}
+    .score-wrap{
+      display:grid;
+      grid-template-columns:1fr 1fr 1fr;
+      gap:10px;
+      margin-top:12px;
+    }
+    .score{
+      border-radius:16px;
+      padding:12px;
+      color:#fff;
+      text-align:center;
+      font-weight:700;
+    }
+    .score.ok{background:var(--ok)}
+    .score.warn{background:var(--warn)}
+    .score.bad{background:var(--bad)}
+    .settings-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+    .theme-btn{
+      padding:10px 8px;
+      border-radius:12px;
+      border:1px solid var(--border);
+      background:var(--chip);
+      color:var(--text);
+      font-weight:700;
+      cursor:pointer;
+    }
+    .notes{
+      width:100%;
+      min-height:120px;
+      border-radius:14px;
+      border:1px solid var(--border);
+      background:var(--card);
+      color:var(--text);
+      padding:12px;
+      font:inherit;
+      resize:vertical;
+    }
+    .actions{display:flex;flex-wrap:wrap;gap:8px}
+    .btn{
+      border:none;
+      background:var(--accent);
+      color:#fff;
+      border-radius:12px;
+      padding:11px 14px;
+      font-weight:700;
+      cursor:pointer;
+    }
+    .btn.secondary{background:var(--chip);color:var(--text);border:1px solid var(--border)}
+    .shopping-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+    .foot-space{height:4px}
+    .bottom-nav{
+      position:fixed;
+      left:0; right:0; bottom:0;
+      background:var(--nav);
+      border-top:1px solid var(--border);
+      display:grid;
+      grid-template-columns:repeat(5,1fr);
+      gap:6px;
+      padding:10px 10px calc(10px + env(safe-area-inset-bottom));
+      z-index:30;
+    }
+    .nav-btn{
+      border:none;
+      background:transparent;
+      color:var(--muted);
+      font-size:11px;
+      font-weight:700;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:4px;
+      cursor:pointer;
+      padding:6px 2px;
+    }
+    .nav-btn.active{color:var(--accent)}
+    .screen{display:none}
+    .screen.active{display:block}
+    .small{font-size:12px}
+    .print-sheet{
+      background:repeating-linear-gradient(to bottom,var(--card),var(--card) 30px,#0000 30px,#0000 31px);
+      border-radius:18px;
+      border:1px solid var(--border);
+      padding:16px;
+      line-height:1.9;
+    }
+    @media (max-width:780px){
+      .kpis,.grid-2,.shopping-grid,.settings-grid,.score-wrap{grid-template-columns:1fr}
+      .day-tabs{grid-template-columns:repeat(4,1fr)}
+      .app{padding:12px 12px 92px}
+    }
+    @media print{
+      .bottom-nav,.actions,.day-tabs,.settings-grid,.theme-btn,.hero p:last-child{display:none!important}
+      body{background:#fff}
+      .app{max-width:none;padding:0}
+      .card,.hero{box-shadow:none;border:1px solid #ccc}
+      .screen{display:block!important}
+    }
+  </style>
+</head>
+<body class="theme-dark">
+  <div class="app">
+    <section class="hero">
+      <h1>Sistema Salud + Ajedrez de Domingo</h1>
+      <p>Plan cerrado para mejorar memoria, concentración, energía mental, físico y rendimiento en ajedrez.</p>
+      <p>Base: horario fijo, comida sencilla y barata, entrenamiento realista para casa, bici el domingo, control diario y guardado automático.</p>
+      <div class="kpis">
+        <div class="kpi"><div class="label">Cumplimiento hoy</div><div class="value" id="kpiHoy">0%</div></div>
+        <div class="kpi"><div class="label">Media semanal</div><div class="value" id="kpiSemana">0%</div></div>
+        <div class="kpi"><div class="label">Racha</div><div class="value" id="kpiRacha">0</div></div>
+        <div class="kpi"><div class="label">Día actual</div><div class="value" id="kpiDia">Lunes</div></div>
+      </div>
+    </section>
+
+    <section id="screen-inicio" class="screen active">
+      <div class="card">
+        <div class="section-title">
+          <h2>Resumen de hoy</h2>
+          <span class="muted small" id="fechaActual"></span>
+        </div>
+        <div class="chips">
+          <span class="chip">Despertar 07:00</span>
+          <span class="chip">Dormir 23:00</span>
+          <span class="chip">Trabajo 08:30–14:00 / 15:00–17:30</span>
+          <span class="chip">Pico mental 20:00</span>
+          <span class="chip">Jueves torneo online</span>
+          <span class="chip">Sábado torneo presencial</span>
+          <span class="chip">Domingo bici</span>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="section-title">
+            <h2>Horario detallado</h2>
+            <span class="muted small">Selecciona el día</span>
+          </div>
+          <div class="day-tabs" id="dayTabs"></div>
+          <div class="timeline" id="timeline"></div>
+        </div>
+
+        <div>
+          <div class="card">
+            <div class="section-title">
+              <h2>Menú del día</h2>
+              <span class="muted small">Variado y sencillo</span>
+            </div>
+            <div class="menu-box" id="menuDia"></div>
+          </div>
+
+          <div class="card">
+            <div class="section-title">
+              <h2>Semáforo diario</h2>
+              <span class="muted small">Objetivo mínimo: 80%</span>
+            </div>
+            <div class="score-wrap">
+              <div class="score ok">Verde<br><span class="small">80–100%</span></div>
+              <div class="score warn">Amarillo<br><span class="small">60–79%</span></div>
+              <div class="score bad">Rojo<br><span class="small">0–59%</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-control" class="screen">
+      <div class="card">
+        <div class="section-title">
+          <h2>Checklist diario</h2>
+          <span class="muted small">Guardado automático</span>
+        </div>
+        <div class="day-tabs" id="checkTabs"></div>
+        <div class="checklist" id="checklist"></div>
+        <div class="actions" style="margin-top:12px">
+          <button class="btn" onclick="marcarTodo(true)">Marcar todo</button>
+          <button class="btn secondary" onclick="marcarTodo(false)">Desmarcar todo</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          <h2>Análisis del día</h2>
+          <span class="muted small">Lectura inmediata</span>
+        </div>
+        <div id="resumenControl" class="print-sheet"></div>
+      </div>
+    </section>
+
+    <section id="screen-menu" class="screen">
+      <div class="card">
+        <div class="section-title">
+          <h2>Menú semanal óptimo</h2>
+          <span class="muted small">Barato, simple y funcional</span>
+        </div>
+        <div id="menuSemanal"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          <h2>Lista de la compra semanal</h2>
+          <span class="muted small">Ajustada a tu plan</span>
+        </div>
+        <div class="shopping-grid">
+          <div class="menu-item">
+            <strong>Proteínas</strong>
+            <ul class="list-clean">
+              <li>24 huevos</li>
+              <li>1,5 kg de pollo, pavo o ternera</li>
+              <li>4–6 latas de atún</li>
+              <li>Yogur natural</li>
+              <li>Leche</li>
+            </ul>
+          </div>
+          <div class="menu-item">
+            <strong>Carbohidratos</strong>
+            <ul class="list-clean">
+              <li>Arroz</li>
+              <li>Pasta</li>
+              <li>Patatas</li>
+              <li>Avena</li>
+              <li>Pan</li>
+            </ul>
+          </div>
+          <div class="menu-item">
+            <strong>Legumbres y fruta</strong>
+            <ul class="list-clean">
+              <li>Lentejas</li>
+              <li>Plátanos</li>
+              <li>Fruta de temporada</li>
+              <li>Limones</li>
+              <li>Remolacha roja</li>
+            </ul>
+          </div>
+          <div class="menu-item">
+            <strong>Grasas y extras</strong>
+            <ul class="list-clean">
+              <li>Aceite de oliva</li>
+              <li>Nueces</li>
+              <li>Miel</li>
+              <li>Ajo</li>
+              <li>Café y leche para fin de semana</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-ajustes" class="screen">
+      <div class="card">
+        <div class="section-title">
+          <h2>Ajustes</h2>
+          <span class="muted small">5 temas guardados</span>
+        </div>
+        <div class="settings-grid">
+          <button class="theme-btn" onclick="setTheme('theme-light')">Blanco</button>
+          <button class="theme-btn" onclick="setTheme('theme-dark')">Negro</button>
+          <button class="theme-btn" onclick="setTheme('theme-green')">Verde</button>
+          <button class="theme-btn" onclick="setTheme('theme-yellow')">Amarillo</button>
+          <button class="theme-btn" onclick="setTheme('theme-red')">Rojo</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          <h2>Notas y seguimiento</h2>
+          <span class="muted small">Texto libre</span>
+        </div>
+        <textarea id="notes" class="notes" placeholder="Escribe aquí sensaciones, energía, errores en ajedrez, calidad de sueño, etc."></textarea>
+        <div class="actions" style="margin-top:12px">
+          <button class="btn" onclick="guardarNotas()">Guardar notas</button>
+          <button class="btn secondary" onclick="copiarResumen()">Copiar resumen</button>
+          <button class="btn secondary" onclick="window.print()">Imprimir / PDF</button>
+          <button class="btn secondary" onclick="exportarJSON()">Exportar JSON</button>
+          <button class="btn secondary" onclick="importarJSON()">Importar JSON</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          <h2>Objetivo del sistema</h2>
+          <span class="muted small">Qué se persigue</span>
+        </div>
+        <ul class="list-clean">
+          <li>Mejorar memoria y concentración mediante sueño regular, cena adecuada y control de foco.</li>
+          <li>Mejorar energía física con fuerza en casa, caminatas suaves y salida en bici los domingos.</li>
+          <li>Mejorar ajedrez con rutina estable: puzzles, partida lenta y análisis obligatorio.</li>
+          <li>Evitar improvisación: todo queda cerrado por días, horarios, comidas y acciones.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="screen-informe" class="screen">
+      <div class="card">
+        <div class="section-title">
+          <h2>Informe semanal</h2>
+          <span class="muted small">Vista tipo hoja</span>
+        </div>
+        <div id="weeklyReport" class="print-sheet"></div>
+      </div>
+    </section>
+
+    <div class="foot-space"></div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-screen="inicio">🏠<span>Inicio</span></button>
+    <button class="nav-btn" data-screen="control">✅<span>Control</span></button>
+    <button class="nav-btn" data-screen="menu">🍽️<span>Menú</span></button>
+    <button class="nav-btn" data-screen="informe">📄<span>Informe</span></button>
+    <button class="nav-btn" data-screen="ajustes">⚙️<span>Ajustes</span></button>
+  </nav>
+
+  <input type="file" id="importFile" accept="application/json" style="display:none" />
+
+  <script>
+    const APP_KEY = 'sistema_salud_ajedrez_v1';
+    const DAYS = ['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
+    const CHECKS = [
+      'Dormir 7–9 horas',
+      'Desayuno completo',
+      'Comida correcta',
+      'Cena realizada',
+      'Ejercicio o actividad del día',
+      'Puzzles de ajedrez',
+      'Partida lenta',
+      'Análisis de partida',
+      'Sin distracciones fuertes',
+      'Hidratación suficiente'
+    ];
+
+    const schedule = {
+      'Lunes': [
+        ['07:00','Despertar','Agua + luz natural. Nada de empezar corriendo ni mirando el móvil.'],
+        ['07:15','Desayuno','Remolacha roja + ajo + limón + miel + plátano + tostada con aceite + 2 huevos.'],
+        ['07:30','Activación','20 sentadillas, 10 flexiones y movilidad de hombros, cadera y cuello.'],
+        ['08:30–14:00','Trabajo','Bloque laboral.'],
+        ['14:00','Comida','Arroz + huevo + atún + aceite de oliva.'],
+        ['14:30','Descanso','Siesta corta o relajación de 15–20 minutos.'],
+        ['15:00–17:30','Trabajo','Segundo bloque laboral.'],
+        ['18:00','Entrenamiento de fuerza','3 rondas: 15 sentadillas, 10 flexiones, 10 zancadas por pierna, 20 abdominales, 30 s plancha.'],
+        ['19:00','Cena','Tortilla + pan + fruta.'],
+        ['20:00–21:30','Ajedrez','30 min puzzles, 30 min partida 10+0 o 15+10, 30 min análisis.'],
+        ['21:30','Bajada de actividad','Nada intenso. Preparar sueño.'],
+        ['23:00','Dormir','Objetivo fijo.']
+      ],
+      'Martes': [
+        ['07:00','Despertar','Agua + luz natural.'],
+        ['07:15','Desayuno','Mismo desayuno base.'],
+        ['07:30','Activación','Movilidad + 20 sentadillas + 10 flexiones.'],
+        ['08:30–14:00','Trabajo','Bloque laboral.'],
+        ['14:00','Comida','Lentejas + huevo + aceite de oliva.'],
+        ['14:30','Descanso','Relajación breve.'],
+        ['15:00–17:30','Trabajo','Segundo bloque laboral.'],
+        ['18:00','Actividad suave','Caminar rápido 25–30 min o rutina ligera en casa.'],
+        ['19:00','Cena','Yogur natural + plátano + nueces.'],
+        ['20:00–21:30','Ajedrez','Puzzles, partida y análisis.'],
+        ['23:00','Dormir','Mantener horario.']
+      ],
+      'Miércoles': [
+        ['07:00','Despertar','Agua + luz natural.'],
+        ['07:15','Desayuno','Mismo desayuno base.'],
+        ['07:30','Activación','20 sentadillas, 10 flexiones, movilidad.'],
+        ['08:30–14:00','Trabajo','Bloque laboral.'],
+        ['14:00','Comida','Patatas + carne + aceite de oliva.'],
+        ['14:30','Descanso','20 min máximo.'],
+        ['15:00–17:30','Trabajo','Segundo bloque laboral.'],
+        ['18:00','Entrenamiento de fuerza','3 rondas completas.'],
+        ['19:00','Cena','Leche + avena + miel.'],
+        ['20:00–21:30','Ajedrez','Puzzles, partida y análisis.'],
+        ['23:00','Dormir','Objetivo fijo.']
+      ],
+      'Jueves': [
+        ['07:00','Despertar','Agua + luz natural.'],
+        ['07:15','Desayuno','Mismo desayuno base.'],
+        ['08:30–14:00','Trabajo','Bloque laboral.'],
+        ['14:00','Comida','Pasta + carne picada + aceite de oliva.'],
+        ['15:00–17:30','Trabajo','Segundo bloque laboral.'],
+        ['18:00','Descanso','Sin entrenamiento. Guardar energía para el torneo.'],
+        ['19:00','Cena pretorneo','Huevos + pan + aceite. Sencilla y efectiva.'],
+        ['20:00–22:00','Torneo online','Nada de multitarea. Concentración completa.'],
+        ['23:00','Dormir','Cierre del día.']
+      ],
+      'Viernes': [
+        ['07:00','Despertar','Agua + luz natural.'],
+        ['07:15','Desayuno','Mismo desayuno base.'],
+        ['07:30','Activación','Movilidad + sentadillas + flexiones.'],
+        ['08:30–14:00','Trabajo','Bloque laboral.'],
+        ['14:00','Comida','Arroz + carne + aceite de oliva.'],
+        ['14:30','Descanso','Relajación breve.'],
+        ['15:00–17:30','Trabajo','Segundo bloque laboral.'],
+        ['18:00','Entrenamiento de fuerza','3 rondas completas.'],
+        ['19:00','Cena','Tortilla + fruta.'],
+        ['20:00–21:30','Ajedrez','Puzzles, partida y análisis.'],
+        ['23:00','Dormir','Preparar bien el sábado.']
+      ],
+      'Sábado': [
+        ['07:30','Despertar','Sin prisa, pero sin desordenar el día.'],
+        ['08:00','Desayuno','2 churros + café con leche.'],
+        ['Mañana','Activación ligera','Paseo suave o movilidad corta. Sin entrenamiento duro.'],
+        ['14:00','Comida','Patatas + huevo + carne. Comida fuerte para el torneo.'],
+        ['Tarde','Torneo presencial','Llegar con calma, hidratado y sin pesadez.'],
+        ['Noche','Cena','Yogur + fruta.'],
+        ['23:00','Dormir','Recuperación.']
+      ],
+      'Domingo': [
+        ['08:00','Despertar','Agua + luz natural.'],
+        ['08:15','Desayuno','Desayuno base completo.'],
+        ['Mañana','Bici','Salida de 60 a 120 minutos a ritmo suave.'],
+        ['14:00','Comida','Lentejas + carne + aceite de oliva.'],
+        ['Tarde','Recuperación','Ajedrez muy suave o descanso.'],
+        ['20:00','Cena','Leche + avena, o tortilla + fruta si hay hambre real.'],
+        ['21:00','Preparación','Dejar semana lista.'],
+        ['23:00','Dormir','Cierre y recuperación.']
+      ]
+    };
+
+    const menu = {
+      'Lunes': {
+        desayuno:'Remolacha roja + ajo + limón + miel + plátano + tostada con aceite + 2 huevos.',
+        comida:'Arroz + huevo + atún + aceite de oliva.',
+        cena:'Tortilla + pan + fruta.',
+        kcal:'Aprox. 2200–2400 kcal totales con desayuno, comida, cena y algo ligero si hace falta.'
+      },
+      'Martes': {
+        desayuno:'Desayuno base completo.',
+        comida:'Lentejas + huevo + aceite de oliva.',
+        cena:'Yogur natural + plátano + nueces.',
+        kcal:'Aprox. 2100–2300 kcal.'
+      },
+      'Miércoles': {
+        desayuno:'Desayuno base completo.',
+        comida:'Patatas + carne + aceite de oliva.',
+        cena:'Leche + avena + miel.',
+        kcal:'Aprox. 2200–2450 kcal.'
+      },
+      'Jueves': {
+        desayuno:'Desayuno base completo.',
+        comida:'Pasta + carne picada + aceite de oliva.',
+        cena:'Huevos + pan + aceite de oliva.',
+        kcal:'Aprox. 2200–2400 kcal.'
+      },
+      'Viernes': {
+        desayuno:'Desayuno base completo.',
+        comida:'Arroz + carne + aceite de oliva.',
+        cena:'Tortilla + fruta.',
+        kcal:'Aprox. 2200–2400 kcal.'
+      },
+      'Sábado': {
+        desayuno:'2 churros + café con leche.',
+        comida:'Patatas + huevo + carne.',
+        cena:'Yogur + fruta.',
+        kcal:'Aprox. 2000–2200 kcal.'
+      },
+      'Domingo': {
+        desayuno:'Desayuno base completo.',
+        comida:'Lentejas + carne + aceite de oliva.',
+        cena:'Leche + avena o tortilla + fruta.',
+        kcal:'Aprox. 2200–2500 kcal según duración de la bici.'
+      }
+    };
+
+    const weeklyMenuHtml = DAYS.map(day => `
+      <div class="menu-item" style="margin-bottom:10px">
+        <strong>${day}</strong>
+        <div><b>Desayuno:</b> ${menu[day].desayuno}</div>
+        <div><b>Comida:</b> ${menu[day].comida}</div>
+        <div><b>Cena:</b> ${menu[day].cena}</div>
+        <div class="muted small" style="margin-top:6px">${menu[day].kcal}</div>
+      </div>
+    `).join('');
+
+    let state = loadState();
+
+    function defaultChecks(){
+      const out={};
+      DAYS.forEach(d=>{
+        out[d]={};
+        CHECKS.forEach(c=>out[d][c]=false);
+      });
+      return out;
+    }
+
+    function loadState(){
+      const raw = localStorage.getItem(APP_KEY);
+      const base = {
+        theme:'theme-dark',
+        selectedDay:getTodayName(),
+        checks:defaultChecks(),
+        notes:''
+      };
+      if(!raw) return base;
+      try{
+        const parsed = JSON.parse(raw);
+        return {
+          ...base,
+          ...parsed,
+          checks: mergeChecks(parsed.checks || {})
+        };
+      }catch{
+        return base;
+      }
+    }
+
+    function mergeChecks(saved){
+      const fresh = defaultChecks();
+      DAYS.forEach(day=>CHECKS.forEach(ch=>{
+        if(saved?.[day]?.[ch] === true) fresh[day][ch] = true;
+      }));
+      return fresh;
+    }
+
+    function saveState(){
+      localStorage.setItem(APP_KEY, JSON.stringify(state));
+      renderAll();
+    }
+
+    function getTodayName(){
+      const jsDay = new Date().getDay();
+      return DAYS[(jsDay + 6) % 7];
+    }
+
+    function setTheme(theme){
+      document.body.className = theme;
+      state.theme = theme;
+      saveState();
+    }
+    window.setTheme = setTheme;
+
+    function renderDayTabs(containerId, onClick){
+      const el = document.getElementById(containerId);
+      el.innerHTML = DAYS.map(day => `<button class="tab ${state.selectedDay===day?'active':''}" onclick="${onClick}('${day}')">${day.slice(0,3)}</button>`).join('');
+    }
+
+    function selectDay(day){
+      state.selectedDay = day;
+      saveState();
+    }
+    window.selectDay = selectDay;
+
+    function selectCheckDay(day){
+      state.selectedDay = day;
+      saveState();
+    }
+    window.selectCheckDay = selectCheckDay;
+
+    function renderTimeline(){
+      const data = schedule[state.selectedDay];
+      document.getElementById('timeline').innerHTML = data.map(([time,title,desc]) => `
+        <div class="slot">
+          <div class="time">${time}</div>
+          <div class="title">${title}</div>
+          <div class="desc">${desc}</div>
+        </div>`).join('');
+    }
+
+    function renderMenuDia(){
+      const m = menu[state.selectedDay];
+      document.getElementById('menuDia').innerHTML = `
+        <div class="menu-item"><strong>Desayuno</strong>${m.desayuno}</div>
+        <div class="menu-item"><strong>Comida</strong>${m.comida}</div>
+        <div class="menu-item"><strong>Cena</strong>${m.cena}</div>
+        <div class="menu-item"><strong>Carga estimada</strong>${m.kcal}</div>
+      `;
+    }
+
+    function renderChecklist(){
+      const container = document.getElementById('checklist');
+      container.innerHTML = CHECKS.map(ch => `
+        <label class="check-item">
+          <input type="checkbox" ${state.checks[state.selectedDay][ch] ? 'checked' : ''} onchange="toggleCheck('${escapeQuotes(ch)}')">
+          <span>${ch}</span>
+        </label>
+      `).join('');
+    }
+
+    function escapeQuotes(text){
+      return text.replace(/'/g, "\\'");
+    }
+
+    function toggleCheck(check){
+      state.checks[state.selectedDay][check] = !state.checks[state.selectedDay][check];
+      saveState();
+    }
+    window.toggleCheck = toggleCheck;
+
+    function marcarTodo(value){
+      CHECKS.forEach(ch => state.checks[state.selectedDay][ch] = value);
+      saveState();
+    }
+    window.marcarTodo = marcarTodo;
+
+    function getDayPercent(day){
+      const values = Object.values(state.checks[day]);
+      const done = values.filter(Boolean).length;
+      return Math.round((done / values.length) * 100);
+    }
+
+    function getWeeklyAvg(){
+      return Math.round(DAYS.reduce((acc,d)=>acc+getDayPercent(d),0)/DAYS.length);
+    }
+
+    function getStreak(){
+      let streak = 0;
+      DAYS.forEach(day => { if(getDayPercent(day) >= 80) streak++; });
+      return streak;
+    }
+
+    function renderKpis(){
+      document.getElementById('kpiHoy').textContent = getDayPercent(state.selectedDay) + '%';
+      document.getElementById('kpiSemana').textContent = getWeeklyAvg() + '%';
+      document.getElementById('kpiRacha').textContent = getStreak();
+      document.getElementById('kpiDia').textContent = state.selectedDay;
+    }
+
+    function renderControlSummary(){
+      const p = getDayPercent(state.selectedDay);
+      let estado = 'ROJO';
+      if(p >= 80) estado = 'VERDE';
+      else if(p >= 60) estado = 'AMARILLO';
+      document.getElementById('resumenControl').innerHTML = `
+        <b>${state.selectedDay}</b><br>
+        Cumplimiento: <b>${p}%</b><br>
+        Estado: <b>${estado}</b><br>
+        Comida principal del día: ${menu[state.selectedDay].comida}<br>
+        Cena recomendada: ${menu[state.selectedDay].cena}<br>
+        Clave del día: ${getDayKey(state.selectedDay)}<br>
+        Nota: el objetivo real no es hacer muchas cosas, sino repetir bien lo importante.
+      `;
+    }
+
+    function getDayKey(day){
+      const map = {
+        'Lunes':'Arranque fuerte con fuerza + rutina completa de ajedrez.',
+        'Martes':'Día más suave físicamente para sostener constancia.',
+        'Miércoles':'Segundo gran estímulo físico de la semana.',
+        'Jueves':'Todo orientado a rendir bien en el torneo online.',
+        'Viernes':'Cierre sólido antes del fin de semana competitivo.',
+        'Sábado':'Competición presencial: calma, energía y cabeza limpia.',
+        'Domingo':'Bici, recuperación y preparación de la semana.'
+      };
+      return map[day];
+    }
+
+    function renderWeeklyReport(){
+      const lines = DAYS.map(day => `${day}: ${getDayPercent(day)}% · ${getDayKey(day)}`).join('<br>');
+      document.getElementById('weeklyReport').innerHTML = `
+        <b>Resumen semanal</b><br>
+        Media semanal: <b>${getWeeklyAvg()}%</b><br>
+        Días en verde: <b>${DAYS.filter(d=>getDayPercent(d)>=80).length}</b><br>
+        <br>
+        ${lines}<br><br>
+        <b>Notas guardadas:</b><br>
+        ${(state.notes || 'Sin notas todavía.').replace(/\n/g,'<br>')}
+      `;
+    }
+
+    function guardarNotas(){
+      state.notes = document.getElementById('notes').value;
+      saveState();
+    }
+    window.guardarNotas = guardarNotas;
+
+    function copiarResumen(){
+      const txt = [
+        'Sistema Salud + Ajedrez',
+        `Día seleccionado: ${state.selectedDay}`,
+        `Cumplimiento: ${getDayPercent(state.selectedDay)}%`,
+        `Media semanal: ${getWeeklyAvg()}%`,
+        `Comida: ${menu[state.selectedDay].comida}`,
+        `Cena: ${menu[state.selectedDay].cena}`,
+        `Notas: ${state.notes || 'Sin notas'}`
+      ].join('\n');
+      navigator.clipboard.writeText(txt);
+      alert('Resumen copiado al portapapeles.');
+    }
+    window.copiarResumen = copiarResumen;
+
+    function exportarJSON(){
+      const blob = new Blob([JSON.stringify(state,null,2)], {type:'application/json'});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'sistema_salud_ajedrez_backup.json';
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+    window.exportarJSON = exportarJSON;
+
+    function importarJSON(){
+      document.getElementById('importFile').click();
+    }
+    window.importarJSON = importarJSON;
+
+    document.getElementById('importFile').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if(!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try{
+          const parsed = JSON.parse(reader.result);
+          state = {
+            theme: parsed.theme || 'theme-dark',
+            selectedDay: parsed.selectedDay || getTodayName(),
+            checks: mergeChecks(parsed.checks || {}),
+            notes: parsed.notes || ''
+          };
+          saveState();
+          alert('Datos importados correctamente.');
+        }catch{
+          alert('El archivo no es válido.');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    function formatDateEs(){
+      const d = new Date();
+      return d.toLocaleDateString('es-ES', { weekday:'long', day:'2-digit', month:'2-digit', year:'numeric' });
+    }
+
+    function renderMenuSemanal(){
+      document.getElementById('menuSemanal').innerHTML = weeklyMenuHtml;
+    }
+
+    function renderAll(){
+      document.body.className = state.theme;
+      document.getElementById('fechaActual').textContent = formatDateEs();
+      document.getElementById('notes').value = state.notes || '';
+      renderDayTabs('dayTabs', 'selectDay');
+      renderDayTabs('checkTabs', 'selectCheckDay');
+      renderTimeline();
+      renderMenuDia();
+      renderChecklist();
+      renderKpis();
+      renderControlSummary();
+      renderMenuSemanal();
+      renderWeeklyReport();
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        const screen = btn.dataset.screen;
+        document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+        document.getElementById('screen-' + screen).classList.add('active');
+      });
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
